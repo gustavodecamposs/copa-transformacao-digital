@@ -491,7 +491,8 @@
               }).join('') +
             '</div>' +
             '<div class="formato' + (formato.ok ? '' : ' invalido') + '" id="formato" aria-live="polite">' + formato.texto + '</div>' +
-            (!bloqueado ? '<div class="acoes" style="margin-top:16px"><button class="btn btn-acc" id="irSorteio" ' + (formato.ok ? '' : 'disabled') + '>Ir para o sorteio' + ICONE.seta + '</button></div>' : '') +
+            (!bloqueado ? '<div class="acoes" style="margin-top:16px"><button class="btn btn-acc" id="irSorteio" ' + (formato.ok ? '' : 'disabled') + '>Ir para o sorteio' + ICONE.seta + '</button>' +
+              '<button class="btn btn-linha" id="limparSelecao" ' + (estado.selecao.length ? '' : 'disabled') + '>' + ICONE.reiniciar + 'Reiniciar escolha</button></div>' : '') +
           '</section>' +
 
           '<section class="painel" aria-labelledby="t-tema" style="margin-top:20px">' +
@@ -602,6 +603,23 @@
 
     const ir = $('#irSorteio');
     if (ir) ir.addEventListener('click', () => irPara('campeonato'));
+
+    const limpar = $('#limparSelecao');
+    if (limpar) limpar.addEventListener('click', () => {
+      if (!estado.selecao.length) return;
+      confirmar({
+        titulo: 'Reiniciar escolha de jogadores?',
+        texto: 'Todos os jogadores selecionados para este campeonato serão desmarcados.',
+        ok: 'Reiniciar escolha',
+        perigo: true,
+        aoConfirmar: () => {
+          estado.selecao = [];
+          salvar();
+          render();
+          toast('Escolha de jogadores reiniciada.');
+        }
+      });
+    });
 
     document.querySelectorAll('[data-tema]').forEach(b => {
       b.addEventListener('click', () => {
