@@ -793,9 +793,12 @@
       ? '<button class="btn btn-linha" id="trocarFormato" data-formato="' + outroFormato + '">' +
           (outroFormato === 'c' ? 'Usar turno e returno' : 'Usar turno único') + '</button>'
       : '';
+    const editarJogadores = !comecou
+      ? '<button class="btn btn-linha" id="editarSel">Escolher jogadores</button>'
+      : '';
     const acoes = (comecou
       ? '<button class="btn btn-perigo" id="reiniciar">' + ICONE.reiniciar + 'Reiniciar campeonato</button>'
-      : '<button class="btn btn-linha" id="sortear">' + ICONE.sorteio + 'Sortear de novo</button>') + trocaModo;
+      : '<button class="btn btn-linha" id="sortear">' + ICONE.sorteio + 'Sortear de novo</button>') + editarJogadores + trocaModo;
     const irVivo = c.estado === 'encerrado'
       ? '<button class="btn btn-acc" id="irVivo">Ver campeão' + ICONE.seta + '</button>'
       : '<button class="btn btn-acc" id="irVivo">' + (comecou ? 'Voltar ao ao vivo' : 'Começar ao vivo') + ICONE.seta + '</button>';
@@ -827,7 +830,14 @@
     const trocar = $('#trocarFormato');
     if (trocar) trocar.addEventListener('click', () => sortearChave(trocar.dataset.formato));
     const editar = $('#editarSel');
-    if (editar) editar.addEventListener('click', () => irPara('participantes'));
+    if (editar) editar.addEventListener('click', () => {
+      if (c) {
+        estado.selecao = c.participantes.slice();
+        estado.campeonatoAtual = null;
+        salvar();
+      }
+      irPara('participantes');
+    });
     const irVivo = $('#irVivo');
     if (irVivo) irVivo.addEventListener('click', () => irPara('aovivo'));
     const reiniciar = $('#reiniciar');
